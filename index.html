@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <title>Мій Розклад</title>
+    <style>
+        :root {
+            --orange: #FF8C00; /* Хітовий помаранчевий */
+            --cyan: #00B4D8;   /* Насичений ціан */
+            --bg: #F0F4F7;
+            --card: #FFFFFF;
+            --text-dark: #2D3436;
+            --gray: #636E72;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, var(--orange), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .week-switcher {
+            display: flex;
+            background: #DDE4E9;
+            padding: 4px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .switch-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--gray);
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .switch-btn.active {
+            background: var(--card);
+            color: var(--orange);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .container { width: 100%; max-width: 450px; }
+        .week-view { display: none; }
+        .week-view.active { display: block; animation: slideUp 0.4s ease forwards; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .day-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border-top: 4px solid var(--cyan);
+        }
+
+        .day-card.today {
+            border-top-color: var(--orange);
+            background: #fffdfa;
+        }
+
+        .day-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .lesson {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            gap: 12px;
+            border-bottom: 1px solid #F1F3F5;
+        }
+        .lesson:last-child { border: none; }
+
+        .lesson-num {
+            background: var(--bg);
+            color: var(--cyan);
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 0.8rem;
+        }
+
+        .time { font-size: 0.75rem; color: var(--gray); font-weight: 600; min-width: 75px; }
+        .subject { flex-grow: 1; font-weight: 600; font-size: 0.9rem; line-height: 1.2; }
+        .room { font-size: 0.7rem; background: var(--orange); color: white; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+
+        .today-badge { font-size: 0.6rem; color: var(--orange); border: 1px solid var(--orange); padding: 1px 6px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Мій Розклад</h1>
+</div>
+
+<div class="week-switcher">
+    <button id="btn-up" class="switch-btn active" onclick="showWeek('up')">ВЕРХНІЙ</button>
+    <button id="btn-low" class="switch-btn" onclick="showWeek('low')">НИЖНІЙ</button>
+</div>
+
+<div class="container">
+    <div id="week-up" class="week-view active">
+        <div class="day-card" id="day-up-1">
+            <div class="day-title">Понеділок</div>
+            <div class="lesson"><div class="lesson-num">1</div><div class="time">08:30-09:45</div><div class="subject">Підприємництво</div><div class="room">1-429</div></div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Мікроекономіка</div><div class="room">1-429</div></div>
+        </div>
+        <div class="day-card" id="day-up-2">
+            <div class="day-title">Вівторок</div>
+            <div class="lesson"><div class="lesson-num">1</div><div class="time">08:30-09:45</div><div class="subject">Іноземна мова</div><div class="room">1-139</div></div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Міждисциплінарний тренінг</div><div class="room">1-528</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Міждисциплінарний тренінг</div><div class="room">1-532</div></div>
+        </div>
+        <div class="day-card" id="day-up-3">
+            <div class="day-title">Середа</div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Фізичне виховання</div><div class="room">СК</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Регіональна економіка</div><div class="room">1-353</div></div>
+            <div class="lesson"><div class="lesson-num">4</div><div class="time">13:00-14:15</div><div class="subject">Вища математика</div><div class="room">1-459</div></div>
+            <div class="lesson"><div class="lesson-num">5</div><div class="time">14:30-15:45</div><div class="subject">Вища математика</div><div class="room">1-459</div></div>
+        </div>
+        <div class="day-card" id="day-up-5">
+            <div class="day-title">П'ятниця</div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Вища математика</div><div class="room">1-447</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Міжнародна економіка</div><div class="room">1-459</div></div>
+        </div>
+    </div>
+
+    <div id="week-low" class="week-view">
+        <div class="day-card" id="day-low-1">
+            <div class="day-title">Понеділок</div>
+            <div class="lesson"><div class="lesson-num">1</div><div class="time">08:30-09:45</div><div class="subject">Підприємництво</div><div class="room">1-455</div></div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Мікроекономіка</div><div class="room">1-455</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Мікроекономіка</div><div class="room">1-455</div></div>
+        </div>
+        <div class="day-card" id="day-low-2">
+            <div class="day-title">Вівторок</div>
+            <div class="lesson"><div class="lesson-num">1</div><div class="time">08:30-09:45</div><div class="subject">Іноземна мова</div><div class="room">1-139</div></div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Міжнародна економіка</div><div class="room">1-265</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Міжнародна економіка</div><div class="room">1-528</div></div>
+        </div>
+        <div class="day-card" id="day-low-3">
+            <div class="day-title">Середа</div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Фізичне виховання</div><div class="room">СК</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Регіональна економіка</div><div class="room">1-353</div></div>
+            <div class="lesson"><div class="lesson-num">4</div><div class="time">13:00-14:15</div><div class="subject">Міждисциплінарний тренінг</div><div class="room">1-431</div></div>
+        </div>
+        <div class="day-card" id="day-low-5">
+            <div class="day-title">П'ятниця</div>
+            <div class="lesson"><div class="lesson-num">2</div><div class="time">10:00-11:15</div><div class="subject">Підприємництво</div><div class="room">1-457</div></div>
+            <div class="lesson"><div class="lesson-num">3</div><div class="time">11:30-12:45</div><div class="subject">Вища математика</div><div class="room">1-447</div></div>
+            <div class="lesson"><div class="lesson-num">4</div><div class="time">13:00-14:15</div><div class="subject">Вища математика</div><div class="room">1-447</div></div>
+            <div class="lesson"><div class="lesson-num">5</div><div class="time">14:30-15:45</div><div class="subject">Регіональна економіка</div><div class="room">1-355</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showWeek(type) {
+        document.querySelectorAll('.week-view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('week-' + type).classList.add('active');
+        document.getElementById('btn-' + type).classList.add('active');
+    }
+
+    function init() {
+        const today = new Date().getDay();
+        if (today >= 1 && today <= 5) {
+            const cards = document.querySelectorAll(`#day-up-${today}, #day-low-${today}`);
+            cards.forEach(card => {
+                card.classList.add('today');
+                card.querySelector('.day-title').innerHTML += '<span class="today-badge">СЬОГОДНІ</span>';
+            });
+        }
+    }
+    init();
+</script>
+</body>
+</html>
